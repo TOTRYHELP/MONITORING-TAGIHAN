@@ -112,6 +112,9 @@
       <button id="btnTabMonitoringAging" onclick="switchTab('monitoring_aging')" class="px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-t-lg transition border-b-2 border-transparent text-slate-500 hover:text-pnm-navy hover:bg-white/50 whitespace-nowrap">
         <i class="fa-solid fa-clock-rotate-left text-amber-500 mr-1.5"></i> Aging
       </button>
+      <button id="btnTabAktivitas" onclick="switchTab('aktivitas')" class="px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-t-lg transition border-b-2 border-transparent text-slate-500 hover:text-pnm-navy hover:bg-white/50 whitespace-nowrap">
+        <i class="fa-solid fa-camera text-pnm-red mr-1.5"></i> Aktivitas
+      </button>
     </div>
 
     <!-- TAB CONTENT: OVERVIEW -->
@@ -595,7 +598,116 @@
 
     </div>
 
+    <!-- TAB CONTENT: AKTIVITAS -->
+    <div id="tabContentAktivitas" class="hidden space-y-6">
+      
+      <!-- FILTER BOX AKTIVITAS -->
+      <div class="bg-white/90 backdrop-blur-md rounded-xl p-5 card-shadow border border-slate-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-2">
+          <h2 class="text-sm font-bold text-pnm-navy flex items-center gap-2 tracking-wide uppercase">
+            <i class="fa-solid fa-filter text-pnm-red"></i> Monitoring Aktivitas
+          </h2>
+          <div class="flex items-center gap-2">
+            <span id="aktivitasRecordCount" class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">0 Aktivitas</span>
+            <button onclick="resetAktivitasFilters()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full border border-slate-200 transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+              Dari Tanggal
+            </label>
+            <input type="date" id="filterAktivitasStartDate" onchange="renderAktivitasTab()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pnm-navy transition">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+              Sampai Tanggal
+            </label>
+            <input type="date" id="filterAktivitasEndDate" onchange="renderAktivitasTab()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pnm-navy transition">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+              Nama
+            </label>
+            <select id="filterAktivitasNama" onchange="renderAktivitasTab()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pnm-navy transition cursor-pointer">
+              <option value="">-- SEMUA NAMA --</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+              Kode Aktivitas
+            </label>
+            <select id="filterAktivitasJenis" onchange="renderAktivitasTab()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pnm-navy transition cursor-pointer">
+              <option value="">-- SEMUA AKTIVITAS --</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABEL AKTIVITAS -->
+      <div class="bg-white/90 backdrop-blur-md rounded-xl card-shadow border border-slate-200/80 overflow-hidden space-y-2">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-pnm-navy text-base flex items-center gap-2">
+              <i class="fa-solid fa-camera text-pnm-red"></i> Log Aktivitas &amp; Kunjungan
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Detail Table kegiatan</p>
+          </div>
+        </div>
+
+        <div id="aktivitasTopScrollContainer" class="overflow-x-auto custom-scrollbar bg-slate-100/80 border-b border-slate-200" style="height: 12px;">
+          <div id="aktivitasTopScrollDummy" style="height: 12px; width: 900px;"></div>
+        </div>
+
+        <div id="aktivitasTableScrollContainer" class="overflow-x-auto custom-scrollbar">
+          <table id="aktivitasTable" class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-pnm-navy text-white uppercase font-bold tracking-wider text-[11px]">
+                <th class="py-3.5 px-4 whitespace-nowrap">TANGGAL</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">NAMA</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">AKTIVITAS</th>
+                <th class="py-3.5 px-4 whitespace-nowrap text-center">DOKUMENTASI</th>
+              </tr>
+            </thead>
+            <tbody id="aktivitasTableBody" class="divide-y divide-slate-100 font-medium">
+              <tr>
+                <td colspan="4" class="py-12 text-center text-slate-400">
+                  <i class="fa-solid fa-spinner fa-spin text-2xl text-pnm-navy mb-2"></i>
+                  <p class="text-xs font-semibold">Loading Aktivitas...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
   </main>
+
+  <!-- MODAL SEMI-FULLSCREEN PREVIEW GAMBAR -->
+  <div id="imagePreviewModal" onclick="closeImagePreview(event)" class="hidden fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8">
+    <div onclick="event.stopPropagation()" class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden">
+      <div class="pnm-gradient text-white px-5 py-3.5 flex items-center justify-between border-b-2 border-[#8DC63F] shrink-0">
+        <div class="flex items-center gap-2.5 truncate pr-4">
+          <i class="fa-solid fa-image text-pnm-cyan"></i>
+          <span id="previewModalTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide truncate">Preview Dokumentasi</span>
+        </div>
+        <button onclick="closeImagePreview()" class="bg-white/10 hover:bg-pnm-red text-white w-8 h-8 rounded-lg flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+      <div id="previewModalBody" class="flex-grow bg-slate-900 flex items-center justify-center p-3 overflow-hidden relative">
+        <!-- Dynamic Image / Iframe -->
+      </div>
+    </div>
+  </div>
 
   <footer class="bg-slate-900 text-slate-400 text-xs py-5 border-t border-slate-800 mt-10">
     <div class="max-w-7xl mx-auto px-4 text-center space-y-1">
@@ -612,6 +724,7 @@
     let rawBasedon = [];
     let rawResume = [];
     let rawAging = [];
+    let rawKunjungan = [];
     let filteredDatabase = [];
     let chartInstances = {};
 
@@ -702,13 +815,15 @@
       const btnOv = document.getElementById('btnTabOverview');
       const btnMonKual = document.getElementById('btnTabMonitoringKualitas');
       const btnMonAging = document.getElementById('btnTabMonitoringAging');
+      const btnAktivitas = document.getElementById('btnTabAktivitas');
       
       const contentOv = document.getElementById('tabContentOverview');
       const contentMonKual = document.getElementById('tabContentMonitoringKualitas');
       const contentMonAging = document.getElementById('tabContentMonitoringAging');
+      const contentAktivitas = document.getElementById('tabContentAktivitas');
 
-      [contentOv, contentMonKual, contentMonAging].forEach(el => el.classList.add('hidden'));
-      [btnOv, btnMonKual, btnMonAging].forEach(btn => {
+      [contentOv, contentMonKual, contentMonAging, contentAktivitas].forEach(el => el.classList.add('hidden'));
+      [btnOv, btnMonKual, btnMonAging, btnAktivitas].forEach(btn => {
         btn.className = "px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-t-lg transition border-b-2 border-transparent text-slate-500 hover:text-pnm-navy hover:bg-white/50 whitespace-nowrap";
       });
 
@@ -725,20 +840,45 @@
         contentMonAging.classList.remove('hidden');
         btnMonAging.className = "px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-t-lg transition border-b-2 border-pnm-navy bg-white text-pnm-navy shadow-sm whitespace-nowrap";
         renderAgingTab();
+      } else if (tabName === 'aktivitas') {
+        contentAktivitas.classList.remove('hidden');
+        btnAktivitas.className = "px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-t-lg transition border-b-2 border-pnm-navy bg-white text-pnm-navy shadow-sm whitespace-nowrap";
+        renderAktivitasTab();
       }
+    }
+
+    function parseDateFlexible(val) {
+      if (!val) return null;
+      if (val instanceof Date && !isNaN(val.getTime())) return val;
+      if (typeof val === 'number') {
+        return new Date((val - 25569) * 86400 * 1000);
+      }
+      const str = String(val).trim();
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) return d;
+
+      // Fallback parsing format DD/MM/YYYY atau DD-MM-YYYY
+      const m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (m) {
+        return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+      }
+      return null;
     }
 
     function formatDateCustom(val) {
       if (!val) return '-';
-      let d;
-      if (typeof val === 'number') {
-        d = new Date((val - 25569) * 86400 * 1000);
-      } else {
-        d = new Date(val);
-      }
-      if (isNaN(d.getTime())) return String(val);
+      const d = parseDateFlexible(val);
+      if (!d || isNaN(d.getTime())) return String(val);
       const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
       return `${String(d.getDate()).padStart(2, '0')}-${months[d.getMonth()]}-${d.getFullYear()}`;
+    }
+
+    function formatDateSpaceCustom(val) {
+      if (!val) return '-';
+      const d = parseDateFlexible(val);
+      if (!d || isNaN(d.getTime())) return String(val);
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+      return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
     }
 
     function setupDoubleScroll() {
@@ -773,6 +913,33 @@
       const bottomScroll = document.getElementById('agingTableScrollContainer');
       const topDummy = document.getElementById('agingTopScrollDummy');
       const table = document.getElementById('agingTable');
+
+      if (!topScroll || !bottomScroll || !topDummy || !table) return;
+      topDummy.style.width = table.scrollWidth + 'px';
+
+      let isSyncingTop = false, isSyncingBottom = false;
+
+      topScroll.onscroll = () => {
+        if (!isSyncingTop) {
+          isSyncingBottom = true;
+          bottomScroll.scrollLeft = topScroll.scrollLeft;
+        }
+        isSyncingTop = false;
+      };
+      bottomScroll.onscroll = () => {
+        if (!isSyncingBottom) {
+          isSyncingTop = true;
+          topScroll.scrollLeft = bottomScroll.scrollLeft;
+        }
+        isSyncingBottom = false;
+      };
+    }
+
+    function setupDoubleScrollAktivitas() {
+      const topScroll = document.getElementById('aktivitasTopScrollContainer');
+      const bottomScroll = document.getElementById('aktivitasTableScrollContainer');
+      const topDummy = document.getElementById('aktivitasTopScrollDummy');
+      const table = document.getElementById('aktivitasTable');
 
       if (!topScroll || !bottomScroll || !topDummy || !table) return;
       topDummy.style.width = table.scrollWidth + 'px';
@@ -840,6 +1007,7 @@
       rawBasedon = res.basedon || [];
       rawResume = res.resume || [];
       rawAging = res.aging || [];
+      rawKunjungan = res.kunjungan || [];
 
       const selectKolek = document.getElementById('selectKolek');
       selectKolek.innerHTML = '<option value="">-- SEMUA KOLEKTIBILITAS --</option>';
@@ -850,9 +1018,11 @@
         selectKolek.appendChild(optionEl);
       });
 
+      populateAktivitasDropdowns();
       renderOverviewTab();
       renderKualitasTab();
       renderAgingTab();
+      renderAktivitasTab();
       applyFilters();
     }
 
@@ -1446,7 +1616,7 @@
       if (optStr.includes("2A")) return !isNaN(i) && i >= 31 && i <= 60;
       if (optStr.includes("2B")) return !isNaN(i) && i >= 61 && i <= 90;
       if (optStr.includes("3") && !optStr.includes("3R")) return !isNaN(i) && i >= 91 && i <= 120;
-      if (optStr.includes("NPL")) return !isNaN(i) && i >= 121;
+      if (optStr.includes("NPL")) return !isNaN(i) && i > 90;
 
       return String(row.colA).toUpperCase().includes(optStr) || String(row.colJ).toUpperCase().includes(optStr);
     }
@@ -1808,6 +1978,199 @@
       });
 
       setupDoubleScrollAging();
+    }
+
+    // ================= AKTIVITAS TAB LOGIC =================
+    function extractDriveFileId(url) {
+      if (!url) return null;
+      const str = String(url).trim();
+      const m1 = str.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (m1) return m1[1];
+      const m2 = str.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (m2) return m2[1];
+      return null;
+    }
+
+    function getThumbnailUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const str = String(rawUrl).trim();
+      const driveId = extractDriveFileId(str);
+      if (driveId) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w400`;
+      }
+      return str;
+    }
+
+    function openImagePreview(rawUrl, titleText) {
+      if (!rawUrl) return;
+      const modal = document.getElementById('imagePreviewModal');
+      const modalTitle = document.getElementById('previewModalTitle');
+      const modalBody = document.getElementById('previewModalBody');
+
+      modalTitle.innerText = titleText || 'Preview Dokumentasi';
+      const driveId = extractDriveFileId(rawUrl);
+
+      if (driveId) {
+        const highResUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+        const previewIframeUrl = `https://drive.google.com/file/d/${driveId}/preview`;
+        modalBody.innerHTML = `
+          <img src="${highResUrl}" alt="Preview Dokumentasi"
+               class="max-w-full max-h-full object-contain rounded-lg shadow-lg"
+               onerror="this.outerHTML='<iframe src=\\'${previewIframeUrl}\\' class=\\'w-full h-full border-0 rounded-lg bg-white\\' allow=\\'autoplay\\'></iframe>'">
+        `;
+      } else {
+        modalBody.innerHTML = `
+          <img src="${rawUrl}" alt="Preview Dokumentasi" class="max-w-full max-h-full object-contain rounded-lg shadow-lg">
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeImagePreview(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('imagePreviewModal');
+      const modalBody = document.getElementById('previewModalBody');
+      modal.classList.add('hidden');
+      modalBody.innerHTML = '';
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeImagePreview();
+      }
+    });
+
+    function populateAktivitasDropdowns() {
+      const selectNama = document.getElementById('filterAktivitasNama');
+      const selectJenis = document.getElementById('filterAktivitasJenis');
+      if (!selectNama || !selectJenis) return;
+
+      const validKunjungan = rawKunjungan.filter(r => r.colA || r.colB || r.colC || r.colD);
+
+      const uniqueNames = [...new Set(validKunjungan.map(r => String(r.colB || '').trim()).filter(Boolean))].sort();
+      const uniqueActivities = [...new Set(validKunjungan.map(r => String(r.colC || '').trim()).filter(Boolean))].sort();
+
+      selectNama.innerHTML = '<option value="">-- SEMUA NAMA --</option>';
+      uniqueNames.forEach(nama => {
+        const opt = document.createElement('option');
+        opt.value = nama;
+        opt.textContent = nama;
+        selectNama.appendChild(opt);
+      });
+
+      selectJenis.innerHTML = '<option value="">-- SEMUA AKTIVITAS --</option>';
+      uniqueActivities.forEach(akt => {
+        const opt = document.createElement('option');
+        opt.value = akt;
+        opt.textContent = akt;
+        selectJenis.appendChild(opt);
+      });
+    }
+
+    function resetAktivitasFilters() {
+      document.getElementById('filterAktivitasStartDate').value = '';
+      document.getElementById('filterAktivitasEndDate').value = '';
+      document.getElementById('filterAktivitasNama').value = '';
+      document.getElementById('filterAktivitasJenis').value = '';
+      renderAktivitasTab();
+    }
+
+    function renderAktivitasTab() {
+      const tbody = document.getElementById('aktivitasTableBody');
+      const countBadge = document.getElementById('aktivitasRecordCount');
+      if (!tbody) return;
+
+      const startDateVal = document.getElementById('filterAktivitasStartDate').value;
+      const endDateVal = document.getElementById('filterAktivitasEndDate').value;
+      const namaVal = document.getElementById('filterAktivitasNama').value;
+      const jenisVal = document.getElementById('filterAktivitasJenis').value;
+
+      let startObj = null;
+      if (startDateVal) {
+        const [y, m, d] = startDateVal.split('-').map(Number);
+        startObj = new Date(y, m - 1, d, 0, 0, 0, 0);
+      }
+
+      let endObj = null;
+      if (endDateVal) {
+        const [y, m, d] = endDateVal.split('-').map(Number);
+        endObj = new Date(y, m - 1, d, 23, 59, 59, 999);
+      }
+
+      const validKunjungan = rawKunjungan.filter(r => r.colA || r.colB || r.colC || r.colD);
+
+      const filtered = validKunjungan.filter(row => {
+        if (namaVal && String(row.colB || '').trim() !== namaVal) return false;
+        if (jenisVal && String(row.colC || '').trim() !== jenisVal) return false;
+
+        if (startObj || endObj) {
+          const rowDate = parseDateFlexible(row.colA);
+          if (!rowDate) return false;
+          const normalizedRowDate = new Date(rowDate.getFullYear(), rowDate.getMonth(), rowDate.getDate(), 12, 0, 0);
+          if (startObj && normalizedRowDate < startObj) return false;
+          if (endObj && normalizedRowDate > endObj) return false;
+        }
+
+        return true;
+      });
+
+      countBadge.innerText = `${filtered.length} Aktivitas`;
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-12 text-center text-slate-400">
+              <i class="fa-solid fa-folder-open text-3xl mb-2 text-slate-300"></i>
+              <p class="text-sm font-semibold">Tidak ada data aktivitas yang sesuai dengan filter.</p>
+            </td>
+          </tr>`;
+        setupDoubleScrollAktivitas();
+        return;
+      }
+
+      filtered.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-blue-50/60 transition border-b border-slate-100';
+
+        const formattedDate = formatDateSpaceCustom(row.colA);
+        const namaStr = row.colB || '-';
+        const aktivitasStr = row.colC || '-';
+        const rawImgUrl = String(row.colD || '').trim();
+        const thumbUrl = getThumbnailUrl(rawImgUrl);
+        const modalTitle = `${formattedDate} • ${namaStr} - ${aktivitasStr}`;
+
+        let previewCellHTML = `<span class="text-slate-400 text-[11px] italic">Tidak ada gambar</span>`;
+        if (rawImgUrl) {
+          const safeUrl = rawImgUrl.replace(/'/g, "\\'");
+          const safeTitle = modalTitle.replace(/'/g, "\\'");
+          previewCellHTML = `
+            <div onclick="openImagePreview('${safeUrl}', '${safeTitle}')"
+                 class="group relative inline-flex items-center justify-center w-16 h-16 rounded-lg overflow-hidden border border-slate-200 shadow-sm cursor-pointer bg-slate-100 hover:ring-2 hover:ring-pnm-navy transition">
+              <img src="${thumbUrl}" alt="Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                   onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+              <div class="hidden flex-col items-center justify-center text-pnm-navy p-1">
+                <i class="fa-solid fa-image text-base"></i>
+                <span class="text-[8px] font-bold mt-0.5">LIHAT</span>
+              </div>
+              <div class="absolute inset-0 bg-pnm-navy/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                <i class="fa-solid fa-up-right-and-down-left-from-center text-white text-xs"></i>
+              </div>
+            </div>
+          `;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-bold text-slate-700 whitespace-nowrap">${formattedDate}</td>
+          <td class="py-3 px-4 font-bold text-pnm-navy whitespace-nowrap">${namaStr}</td>
+          <td class="py-3 px-4 text-slate-700 font-semibold whitespace-nowrap">${aktivitasStr}</td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">${previewCellHTML}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      setupDoubleScrollAktivitas();
     }
 
     function renderTable() {
